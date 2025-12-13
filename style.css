@@ -1,0 +1,702 @@
+/* Global Reset and Variables */
+:root {
+    --primary-color: #000000; /* Black */
+    --secondary-color: #1e1e1e; /* Dark Grey background for header/footer */
+    --text-color: #ffffff; /* White text */
+    --light-text-color: #aaaaaa; /* Lighter text for links/details */
+    --accent-color: #ffffff; /* Accent for hover/borders */
+}
+
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+body {
+    font-family: Arial, sans-serif;
+    background-color: var(--primary-color);
+    color: var(--text-color);
+    line-height: 1.6;
+}
+
+/* --- Header & Navigation --- */
+.header {
+    background-color: var(--secondary-color);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 15px 50px;
+    border-bottom: 1px solid #333;
+}
+
+/* Keep header and its dropdowns above page content like the carousel */
+.header { position: relative; z-index: 2200; }
+
+.logo {
+    font-size: 20px;
+    font-weight: 800;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--text-color);
+    text-decoration: none;
+}
+
+.nav {
+    display: flex;
+    gap: 30px;
+}
+
+.nav a {
+    color: var(--light-text-color);
+    text-decoration: none;
+    font-size: 14px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    font-weight: 800;
+    transition: color 0.3s, background-color 0.18s, transform 0.18s;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 6px 10px;
+    border-radius: 6px;
+}
+
+.nav a:hover {
+    color: var(--text-color);
+}
+
+.search-icon i {
+    font-size: 18px;
+    cursor: pointer;
+    color: var(--light-text-color);
+}
+
+/* Search overlay */
+.search-overlay {
+    position: fixed;
+    inset: 0;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    background: rgba(0,0,0,0.6);
+    z-index: 2000;
+}
+.search-overlay.visible { display: flex; }
+.search-box {
+    background: var(--secondary-color);
+    padding: 18px 20px;
+    border-radius: 8px;
+    width: 90%;
+    max-width: 720px;
+    display: flex;
+    gap: 10px;
+    align-items: center;
+    box-shadow: 0 8px 30px rgba(0,0,0,0.6);
+}
+.search-input {
+    flex: 1;
+    padding: 12px 14px;
+    font-size: 16px;
+    border: 1px solid #333;
+    border-radius: 6px;
+    background: transparent;
+    color: var(--text-color);
+    outline: none;
+}
+.search-btn, .search-clear {
+    background: var(--primary-color);
+    color: var(--text-color);
+    border: 1px solid var(--light-text-color);
+    padding: 10px 14px;
+    text-transform: uppercase;
+    font-size: 13px;
+    cursor: pointer;
+    border-radius: 6px;
+}
+.search-clear { background: transparent; border: 1px solid #444; }
+
+/* Reset button inside search overlay */
+.search-reset {
+    background: transparent;
+    border: 1px solid #444;
+    color: var(--light-text-color);
+    padding: 10px 12px;
+    border-radius: 6px;
+    cursor: pointer;
+}
+
+/* Apply button: prominent action (Apply & Close) */
+.search-apply {
+    background: var(--text-color);
+    color: var(--primary-color);
+    border: 1px solid rgba(255,255,255,0.12);
+    padding: 10px 14px;
+    font-weight: 700;
+    text-transform: uppercase;
+    cursor: pointer;
+    border-radius: 6px;
+}
+
+/* Basic dropdown styling for MEN/WOMEN */
+.dropdown {
+    position: relative;
+    display: inline-block;
+}
+.dropdown a i {
+    font-size: 10px;
+    margin-left: 6px;
+}
+
+/* Make the dropdown anchors visually match the top-level links */
+.nav .dropdown > a {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 10px;
+    color: var(--light-text-color);
+}
+
+.nav a:hover,
+.nav .dropdown > a:hover {
+    color: var(--text-color);
+    background-color: rgba(255,255,255,0.03);
+    transform: translateY(-1px);
+}
+
+/* Dropdown menu items */
+.dropdown-menu {
+    display: none;
+    position: absolute;
+    background-color: var(--secondary-color);
+    min-width: 150px;
+    box-shadow: 0 8px 16px rgba(0,0,0,0.2);
+    z-index: 2300;
+    top: 100%;
+    left: 0;
+    border-top: 1px solid #333;
+}
+
+.dropdown-menu a {
+    color: var(--light-text-color);
+    padding: 12px 16px;
+    text-decoration: none;
+    display: block;
+    font-size: 13px;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    font-weight: 700;
+    transition: background-color 0.3s, color 0.3s;
+}
+
+.dropdown-menu a:hover {
+    background-color: rgba(255,255,255,0.1);
+    color: var(--text-color);
+}
+
+.dropdown:hover .dropdown-menu {
+    display: block;
+}
+
+/* --- Celebrity Grid Section --- */
+.celebrity-grid {
+    display: flex;
+    gap: 20px;
+    padding: 24px 20px;
+    /* allow horizontal scrolling on narrow screens and keep center layout on wide */
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    scroll-snap-type: x mandatory;
+    align-items: center;
+}
+
+/* Each look card becomes an inline flex item that doesn't shrink so it can scroll horizontally */
+.look-card {
+    position: relative;
+    overflow: hidden;
+    max-width: 350px;
+    cursor: pointer;
+    flex: 0 0 320px; /* fixed width when scrolled */
+    scroll-snap-align: center;
+}
+
+/* Desktop: keep centered row with no horizontal scroll (if viewport wide enough) */
+@media (min-width: 1000px) {
+    .celebrity-grid { justify-content: center; overflow-x: visible; }
+    .look-card { flex: 0 0 340px; }
+}
+
+/* Small visual styling for the horizontal scrollbar (WebKit) */
+.celebrity-grid::-webkit-scrollbar { height: 10px; }
+.celebrity-grid::-webkit-scrollbar-track { background: transparent; }
+.celebrity-grid::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.08); border-radius: 6px; }
+
+.look-card {
+    position: relative;
+    overflow: hidden;
+    max-width: 350px;
+    cursor: pointer;
+}
+
+/* Make the whole look-card clickable when wrapped in a link */
+.look-card-link {
+    text-decoration: none;
+    color: inherit;
+    display: block;
+}
+.look-card-link .look-card { cursor: pointer; }
+
+.look-card img {
+    display: block;
+    width: 100%;
+    height: auto;
+    transition: transform 0.5s ease;
+}
+
+.look-card:hover img {
+
+/* Varying widths for visual interest */
+.celebrity-grid .look-card:nth-child(1) { flex: 0 0 62%; }
+.celebrity-grid .look-card:nth-child(2) { flex: 0 0 36%; }
+.celebrity-grid .look-card:nth-child(3) { flex: 0 0 46%; }
+.celebrity-grid .look-card:nth-child(4) { flex: 0 0 34%; }
+
+/* Rail container to position arrows and fades */
+.celebrity-rail { position: relative; }
+
+/* Gradient fades for left/right edges to hint at more content */
+.rail-fade {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    width: 72px;
+    pointer-events: none;
+}
+.rail-fade.left { left: 0; background: linear-gradient(to right, rgba(255,255,255,0.95), rgba(255,255,255,0)); }
+.rail-fade.right { right: 0; background: linear-gradient(to left, rgba(255,255,255,0.95), rgba(255,255,255,0)); }
+
+/* Arrow buttons */
+.rail-arrow {
+    position: absolute;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 44px;
+    height: 44px;
+    border-radius: 22px;
+    background: rgba(0,0,0,0.6);
+    color: #fff;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    border: none;
+    z-index: 20;
+}
+.rail-arrow.left { left: 12px; }
+.rail-arrow.right { right: 12px; }
+.rail-arrow:focus { outline: 2px solid rgba(255,255,255,0.2); }
+
+/* Make fades and arrows less intrusive on large screens where grid centers */
+@media (min-width: 900px) {
+    .celebrity-grid { justify-content: center; }
+    .rail-fade, .rail-arrow { display: none; }
+    .celebrity-grid .look-card { flex: 0 0 240px; }
+}
+    transform: scale(1.03);
+}
+
+.caption {
+    position: absolute;
+    bottom: 20px;
+    left: 20px;
+    color: var(--text-color);
+    font-size: 18px;
+    font-weight: bold;
+    letter-spacing: 1px;
+    text-shadow: 0 0 5px rgba(0, 0, 0, 0.8);
+}
+
+/* --- Shop the Looks Section --- */
+.shop-looks {
+    padding: 50px;
+    text-align: center;
+}
+
+.shop-looks h2 {
+    font-size: 24px;
+    margin-bottom: 30px;
+    letter-spacing: 2px;
+}
+
+/* Carousel styles (inspired by the Tailwind example) */
+.carousel-wrapper { position: relative; max-width: 1200px; margin: 28px auto; padding: 0 12px; }
+.carousel-container { display: flex; gap: 8px; padding: 12px 12px; overflow-x: auto; scroll-snap-type: x mandatory; -webkit-overflow-scrolling: touch; scroll-padding: 0 12px; }
+.carousel-container::-webkit-scrollbar { height: 10px; }
+.carousel-card { flex: 0 0 auto; scroll-snap-align: center; background: transparent; text-decoration: none; color: inherit; box-shadow: 0 8px 20px rgba(0,0,0,0.08); border-radius: 8px; transition: transform 220ms ease, box-shadow 220ms ease, opacity 220ms ease, filter 220ms ease; opacity: 0.55; filter: grayscale(20%) brightness(0.85); }
+.carousel-card img { display: block; width: 100%; height: auto; border-radius: 6px; object-fit: cover; }
+
+/* Increase carousel image height on larger viewports to vertically expand photos */
+@media (min-width: 640px) {
+    .carousel-card img { height: 420px; }
+}
+
+@media (min-width: 1024px) {
+    .carousel-card img { height: 560px; }
+}
+.carousel-card { display: block; }
+.carousel-card .caption { position: static; margin-top: 8px; font-weight: 700; color: var(--text-color); text-align: left; }
+
+/* Inactive cards are dimmed; the center/active card is highlighted */
+.carousel-card.is-active { opacity: 1; filter: none; transform: translateY(-6px) scale(1.02); box-shadow: 0 20px 50px rgba(0,0,0,0.28); z-index: 15; }
+
+/* Layering for neighboring cards to create a stacked visual */
+.carousel-card.is-prev, .carousel-card.is-next {
+    opacity: 0.85;
+    filter: grayscale(8%) brightness(0.92);
+    transform: scale(0.98) translateY(0);
+    box-shadow: 0 12px 30px rgba(0,0,0,0.14);
+    z-index: 12;
+}
+
+/* Shift prev/next slightly under/behind the active card for layered overlap */
+.carousel-card.is-prev { transform: translateX(-26px) scale(0.98) translateY(6px); }
+.carousel-card.is-next { transform: translateX(26px) scale(0.98) translateY(6px); }
+
+/* Ensure other offscreen cards sit behind */
+.carousel-card:not(.is-active):not(.is-prev):not(.is-next) {
+    opacity: 0.55;
+    filter: grayscale(25%) brightness(0.82);
+    transform: translateY(0) scale(0.96);
+    z-index: 8;
+}
+
+/* Hover / focus emphasis to create a subtle elevation on the active card */
+.carousel-card:hover, .carousel-card:focus-within { transform: translateY(-6px); box-shadow: 0 18px 40px rgba(0,0,0,0.14); }
+
+/* Left/right gradient overlays to create peek + shadow effect */
+.carousel-wrapper::before,
+.carousel-wrapper::after {
+    content: '';
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    width: 12px;
+    pointer-events: none;
+    z-index: 20;
+}
+.carousel-wrapper::before { left: 0; background: linear-gradient(to right, rgba(0,0,0,0.36), rgba(0,0,0,0)); }
+.carousel-wrapper::after { right: 0; background: linear-gradient(to left, rgba(0,0,0,0.36), rgba(0,0,0,0)); }
+
+/* Make sure the scrollable track sits above the gradient overlays visually */
+.carousel-container { position: relative; z-index: 10; }
+
+/* Nav buttons */
+.carousel-nav { position: absolute; top: 50%; transform: translateY(-50%); z-index: 30; width: 44px; height: 44px; border-radius: 999px; background: rgba(255,255,255,0.9); color: #111; border: none; cursor: pointer; display: flex; align-items: center; justify-content: center; box-shadow: 0 6px 18px rgba(0,0,0,0.12); }
+.carousel-nav.left { left: 8px; }
+.carousel-nav.right { right: 8px; }
+.carousel-nav:disabled { opacity: 0.35; cursor: not-allowed; }
+
+/* Responsive card widths: slightly larger across breakpoints */
+.carousel-card { width: 96%; }
+@media (min-width: 640px) { .carousel-card { width: 64%; } }
+/* On large screens, calculate each card so three fit while leaving smaller peeks equal to the wrapper padding (12px each side).
+   Total peek space = 24px. Gaps between three cards = 2 * gap (8px) = 16px. */
+@media (min-width: 1024px) {
+    .carousel-card { width: calc((100% - 24px - 16px) / 3); }
+}
+
+/* Make sure the carousel appears above other page elements */
+.carousel-wrapper { z-index: 1; }
+
+.product-grid {
+    display: flex;
+    justify-content: center;
+    gap: 30px;
+    flex-wrap: wrap; /* Allows products to wrap on smaller screens */
+}
+
+.product-item {
+    width: 220px;
+    text-align: center;
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+}
+
+.product-item:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 8px 20px rgba(255, 255, 255, 0.1);
+}
+
+.product-item img {
+    width: 100%;
+    height: 380px; /* upsized thumbnails */
+    object-fit: cover;
+    margin-bottom: 12px;
+    border-radius: 6px;
+    display: block;
+}
+
+.product-name {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--text-color);
+    margin-bottom: 6px;
+    letter-spacing: 0.5px;
+    line-height: 1.4;
+}
+
+.price {
+    font-weight: bold;
+    margin-bottom: 12px;
+    color: var(--light-text-color);
+    font-size: 14px;
+}
+
+.add-to-cart {
+    background-color: var(--primary-color);
+    color: var(--text-color);
+    border: 1px solid var(--light-text-color);
+    padding: 8px 15px;
+    text-transform: uppercase;
+    font-size: 12px;
+    cursor: pointer;
+    transition: background-color 0.3s, border-color 0.3s;
+    width: 100%;
+}
+
+.add-to-cart:hover {
+    background-color: var(--text-color);
+    color: var(--primary-color);
+    border-color: var(--text-color);
+}
+
+/* Shop direct link (replaces add-to-cart button) */
+.shop-direct {
+    display: inline-block;
+    background-color: var(--primary-color);
+    color: var(--text-color);
+    border: 1px solid var(--light-text-color);
+    padding: 8px 15px;
+    text-transform: uppercase;
+    font-size: 12px;
+    text-decoration: none;
+    cursor: pointer;
+    transition: background-color 0.3s, border-color 0.3s;
+}
+.shop-direct:hover {
+    background-color: var(--text-color);
+    color: var(--primary-color);
+    border-color: var(--text-color);
+}
+
+/* --- Footer --- */
+.footer {
+    background-color: var(--primary-color);
+    border-top: 1px solid #333;
+    padding: 20px 50px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 12px;
+}
+
+.social-media a {
+    color: var(--light-text-color);
+    margin-right: 15px;
+    font-size: 16px;
+    transition: color 0.3s;
+}
+
+.social-media a:hover {
+    color: var(--text-color);
+}
+
+.footer-links a {
+    color: var(--light-text-color);
+    text-decoration: none;
+    margin: 0 5px;
+    transition: color 0.3s;
+}
+
+.footer-links a:hover {
+    color: var(--text-color);
+}
+
+.footer-links span {
+    color: #444; /* Separator color */
+}
+
+/* --- Media Query for Responsiveness --- */
+@media (max-width: 1200px) {
+    .celebrity-grid {
+        flex-direction: column;
+        align-items: center;
+        gap: 40px;
+    }
+    .look-card {
+        max-width: 80%; /* Takes up more width on smaller screens */
+    }
+}
+
+/* --- Category Pages --- */
+.category-page {
+    min-height: 100vh;
+    padding: 50px 40px;
+}
+
+.category-header {
+    text-align: center;
+    margin-bottom: 50px;
+}
+
+.category-header h1 {
+    font-size: 32px;
+    font-weight: 300;
+    letter-spacing: 3px;
+    margin-bottom: 10px;
+}
+
+.category-header p {
+    font-size: 14px;
+    color: var(--light-text-color);
+    letter-spacing: 1px;
+}
+
+/* Sort Controls */
+.sort-controls {
+    display: flex;
+    justify-content: center;
+    gap: 15px;
+    margin-bottom: 40px;
+    flex-wrap: wrap;
+}
+
+.sort-btn {
+    background-color: var(--primary-color);
+    color: var(--text-color);
+    border: 1px solid var(--light-text-color);
+    padding: 10px 20px;
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    cursor: pointer;
+    transition: background-color 0.3s, border-color 0.3s, color 0.3s;
+}
+
+.sort-btn:hover {
+    background-color: var(--text-color);
+    color: var(--primary-color);
+    border-color: var(--text-color);
+}
+
+.product-grid {
+    display: flex;
+    justify-content: center;
+    gap: 35px;
+    flex-wrap: wrap;
+    max-width: 1400px;
+    margin: 0 auto;
+}
+
+/* Utility: 3-column grid for category pages (desktop) */
+.product-grid.columns-3 {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 32px;
+    justify-items: center;
+    align-items: start;
+    max-width: 1100px; /* narrower grid for balanced columns */
+}
+
+.product-grid.columns-3 .product-item {
+    width: 100%;
+    max-width: 360px; /* allow slightly wider cards for larger images */
+}
+
+.product-grid.columns-3 .product-item img {
+    height: 360px; /* larger images for 3-column layout */
+    border-radius: 6px;
+}
+
+@media (max-width: 1024px) {
+    .product-grid.columns-3 {
+        grid-template-columns: repeat(2, 1fr);
+        max-width: 800px;
+    }
+}
+
+@media (max-width: 600px) {
+    .product-grid.columns-3 {
+        grid-template-columns: 1fr;
+        max-width: 420px;
+    }
+    .product-item img {
+        height: 360px; /* slightly taller images on narrow screens */
+    }
+}
+
+/* --- Outfit page (two-column) --- */
+.outfit-page {
+    padding: 40px 20px;
+}
+.outfit-container {
+    display: flex;
+    gap: 40px;
+    align-items: flex-start;
+    justify-content: center;
+    max-width: 1100px;
+    margin: 0 auto;
+    flex-wrap: wrap;
+}
+.outfit-hero {
+    flex: 1 1 480px;
+    max-width: 520px;
+}
+.outfit-hero img { width: 100%; height: auto; border-radius: 6px; display:block; }
+/* Tall hero variant used for featured celebrity pages (Dua Lipa) */
+.outfit-hero img.tall { object-fit: cover; width: 100%; display: block; }
+@media (min-width: 640px) {
+    .outfit-hero img.tall { height: 70vh; max-height: 900px; }
+}
+@media (min-width: 1024px) {
+    .outfit-hero img.tall { height: 85vh; max-height: 1100px; }
+}
+.outfit-details {
+    flex: 1 1 360px;
+    max-width: 520px;
+    color: var(--light-text-color);
+}
+.outfit-details h1 { color: var(--text-color); margin-bottom: 10px; }
+.product-list { display: flex; flex-direction: column; gap: 18px; margin-top: 18px; }
+.product-item-large { display:flex; gap: 12px; align-items: center; background: rgba(255,255,255,0.03); padding: 10px; border-radius: 6px; }
+.product-item-large img { width: 110px; height: 140px; object-fit: cover; border-radius: 6px; }
+.product-item-large .info { display:flex; flex-direction: column; gap:6px; }
+.product-item-large .product-name { font-weight:bold; color: var(--text-color); }
+.product-item-large .price { color: var(--light-text-color); }
+
+@media (max-width: 900px) {
+    .outfit-container { flex-direction: column; padding: 0 10px; }
+    .product-item-large { align-items: flex-start; }
+    .product-item-large img { width: 120px; height: 160px; }
+}
+
+@media (max-width: 768px) {
+    .header {
+        padding: 15px 20px;
+        flex-wrap: wrap;
+        justify-content: center;
+    }
+    .nav {
+        order: 3; /* Move nav below logo/search */
+        flex-basis: 100%;
+        justify-content: space-around;
+        padding-top: 15px;
+    }
+    .celebrity-grid {
+        padding: 20px;
+    }
+    .footer {
+        flex-direction: column;
+        gap: 15px;
+    }
+}

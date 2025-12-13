@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Iconic Threads - Celebrity Style</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+</head>
+<body>
+
+    <header class="header">
+        <a href="bananatest.html" class="logo">ICONINC THREADS</a>
+        <nav class="nav">
+            <a href="bananatest.html">CELEBRITY STYLE</a>
+            <div class="dropdown">
+                <a href="men-all.html">MEN <i class="fas fa-chevron-down"></i></a>
+                <div class="dropdown-menu">
+                    <a href="men-all.html">ALL</a>
+                    <a href="men-tops.html">TOPS</a>
+                    <a href="men-bottoms.html">BOTTOMS</a>
+                    <a href="men-accessories.html">SHOES AND ACCESSORIES</a>
+                </div>
+            </div>
+            <div class="dropdown">
+                <a href="women-all.html">WOMEN <i class="fas fa-chevron-down"></i></a>
+                <div class="dropdown-menu">
+                    <a href="women-all.html">ALL</a>
+                    <a href="women-tops.html">TOPS</a>
+                    <a href="women-bottoms.html">BOTTOMS</a>
+                    <a href="women-accessories.html">SHOES AND ACCESSORIES</a>
+                </div>
+            </div>
+        </nav>
+        <div class="search-icon">
+            <i class="fas fa-search"></i>
+        </div>
+    </header>
+
+        <!-- Responsive carousel (inspired by the reference you provided) -->
+        <div class="carousel-wrapper">
+            <button id="carousel-left" class="carousel-nav left" aria-label="Scroll left">&#9664;</button>
+            <div id="carousel-content" class="carousel-container">
+                <!-- Card: reuse existing look-cards content -->
+                <a href="dua-outfit.html" class="carousel-card">
+                    <img src="https://static.standard.co.uk/2025/07/17/10/38/281370061-1212264716269360-7486449897388773342-n-1652966906.jpeg" alt="Dua Lipa Outfit">
+                    <div class="caption">DUA LIPA: FALL CASUAL</div>
+                </a>
+
+                <a href="bieber-outfit.html" class="carousel-card">
+                    <img src="https://media.gq.com/photos/65836f8aacda76e5597c2e28/2:3/w_2278,h_3417,c_limit/bieber%20BGUS_2802001_007%20copy.jpg" alt="Justin Bieber Outfit">
+                    <div class="caption">JUSTIN BIEBER: STREET LUXE</div>
+                </a>
+
+                <a href="shai-outfit.html" class="carousel-card">
+                    <img src="https://media.gq.com/photos/68f7f2c12750bf48ff7f2242/master/w_2048%2Cc_limit/1246541961" alt="Shai Gilgeous-Alexander Outfit">
+                    <div class="caption">SHAI G-A: AURA</div>
+                </a>
+
+                <a href="martin-outfit.html" class="carousel-card">
+                    <img src="https://kpopping.com/documents/36/0/250813-CORTIS-INSTAGRAM-UPDATE-MARTIN-documents-3.jpeg" alt="Martin Outfit">
+                    <div class="caption">MARTIN: NEW PUNK</div>
+                </a>
+
+                <a href="rose-outfit.html" class="carousel-card">
+                    <img src="https://pbs.twimg.com/media/GoZKpNVWwAAYgth?format=jpg&name=medium" alt="ROSÉ Outfit">
+                    <div class="caption">ROSÉ: APOCALYPSE</div>
+                </a>
+            </div>
+            <button id="carousel-right" class="carousel-nav right" aria-label="Scroll right">&#9654;</button>
+        </div>
+
+    
+
+    <footer class="footer">
+        <div class="social-media">
+            <a href="#"><i class="fab fa-facebook-f"></i></a>
+            <a href="#"><i class="fab fa-twitter"></i></a>
+            <a href="#"><i class="fab fa-instagram"></i></a>
+        </div>
+        <div class="footer-links">
+            <a href="#">PRIVACY</a>
+            <span>•</span>
+            <a href="#">TERMS</a>
+            <span>•</span>
+            <a href="#">CONTACT</a>
+        </div>
+    </footer>
+
+    <!-- Inline related-page navigation removed; outfit pages are standalone files -->
+        <script src="search.js"></script>
+        <script>
+        document.addEventListener('DOMContentLoaded', ()=>{
+            const carousel = document.getElementById('carousel-content');
+            const leftBtn = document.getElementById('carousel-left');
+            const rightBtn = document.getElementById('carousel-right');
+
+            if (!carousel) return;
+
+            const gap = 8; // must match CSS gap
+
+            function getCardWidth(){
+                const first = carousel.querySelector('.carousel-card');
+                return first ? first.getBoundingClientRect().width + gap : 320 + gap;
+            }
+
+            function updateButtons(){
+                if (!leftBtn || !rightBtn) return;
+                leftBtn.disabled = carousel.scrollLeft <= 1;
+                rightBtn.disabled = carousel.scrollLeft + carousel.clientWidth >= carousel.scrollWidth - 1;
+            }
+
+            // Click handlers
+            if (leftBtn) leftBtn.addEventListener('click', ()=>{ carousel.scrollBy({ left: -getCardWidth(), behavior: 'smooth' }); setTimeout(updateButtons, 300); });
+            if (rightBtn) rightBtn.addEventListener('click', ()=>{ carousel.scrollBy({ left: getCardWidth(), behavior: 'smooth' }); setTimeout(updateButtons, 300); });
+
+            // Update on manual scroll
+            carousel.addEventListener('scroll', throttle(updateButtons, 80));
+
+            // Wheel -> horizontal mapping while hovering the carousel
+            carousel.addEventListener('wheel', (e)=>{
+                if (Math.abs(e.deltaY) > Math.abs(e.deltaX)){
+                    e.preventDefault(); carousel.scrollLeft += e.deltaY;
+                }
+            }, { passive: false });
+
+            // Pointer drag support
+            let isDown=false, startX=0, startScroll=0;
+            carousel.addEventListener('pointerdown', e=>{ if (carousel.scrollWidth<=carousel.clientWidth) return; isDown=true; startX=e.clientX; startScroll=carousel.scrollLeft; carousel.classList.add('is-dragging'); });
+            carousel.addEventListener('pointermove', e=>{ if(!isDown) return; const dx = e.clientX - startX; carousel.scrollLeft = startScroll - dx; });
+            ['pointerup','pointercancel','pointerleave'].forEach(ev=> carousel.addEventListener(ev, ()=>{ isDown=false; carousel.classList.remove('is-dragging'); updateActiveCard(); }));
+
+            // Helpers
+            function throttle(fn, wait){ let t=0; return function(){ const now=Date.now(); if (now - t > wait){ t=now; fn.apply(this, arguments); } }; }
+
+            // Mark the card closest to the carousel center as active and dim the others
+            function updateActiveCard(){
+                const cards = Array.from(carousel.querySelectorAll('.carousel-card'));
+                if (!cards.length) return;
+
+                const viewportCenter = carousel.scrollLeft + carousel.clientWidth / 2;
+                let closestIndex = 0;
+                let closestDist = Infinity;
+
+                cards.forEach((card, i) => {
+                    const cardCenter = card.offsetLeft + (card.offsetWidth / 2);
+                    const dist = Math.abs(cardCenter - viewportCenter);
+                    if (dist < closestDist){ closestDist = dist; closestIndex = i; }
+                });
+
+                // Toggle classes for active, prev, next
+                cards.forEach((c, i) => {
+                    c.classList.toggle('is-active', i === closestIndex);
+                    c.classList.toggle('is-prev', i === closestIndex - 1);
+                    c.classList.toggle('is-next', i === closestIndex + 1);
+                });
+            }
+
+            // Initial state
+            setTimeout(()=>{ updateButtons(); updateActiveCard(); }, 100);
+
+            // Center the carousel on Shai by default so Bieber, Shai, Martin are visible
+            function centerCard(card){
+                if(!card) return;
+                const cardCenter = card.offsetLeft + (card.offsetWidth/2);
+                const targetScroll = Math.max(0, cardCenter - carousel.clientWidth/2);
+                carousel.scrollLeft = targetScroll;
+            }
+
+            setTimeout(()=>{
+                const shaiCard = carousel.querySelector('.carousel-card[href*="shai-outfit.html"]');
+                if (shaiCard) {
+                    centerCard(shaiCard);
+                    // ensure classes and buttons update after centering
+                    setTimeout(()=>{ updateActiveCard(); updateButtons(); }, 80);
+                }
+            }, 160);
+            window.addEventListener('resize', throttle(()=>{ updateButtons(); updateActiveCard(); }, 120));
+
+            // Update both buttons and active-card on scroll (throttled)
+            carousel.addEventListener('scroll', throttle(()=>{ updateButtons(); updateActiveCard(); }, 80));
+        });
+        </script>
+
+</body>
+</html>
