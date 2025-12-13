@@ -14,6 +14,16 @@
         <nav class="nav">
             <a href="index.html">CELEBRITY STYLE</a>
             <div class="dropdown">
+                <a href="aesthetics.html">AESTHETICS <i class="fas fa-chevron-down"></i></a>
+                <div class="dropdown-menu">
+                    <a href="aesthetics-deconstructed.html">Deconstructed</a>
+                    <a href="aesthetics-luxury.html">Luxury</a>
+                    <a href="aesthetics-streetwear.html">Streetwear</a>
+                    <a href="aesthetics-newwave.html">New Wave</a>
+                    <a href="aesthetics-sport.html">Sport</a>
+                </div>
+            </div>
+            <div class="dropdown">
                 <a href="men-all.html">MEN <i class="fas fa-chevron-down"></i></a>
                 <div class="dropdown-menu">
                     <a href="men-all.html">ALL</a>
@@ -70,6 +80,8 @@
             <button id="carousel-right" class="carousel-nav right" aria-label="Scroll right">&#9654;</button>
         </div>
 
+    
+
     <footer class="footer">
         <div class="social-media">
             <a href="#"><i class="fab fa-facebook-f"></i></a>
@@ -85,88 +97,100 @@
         </div>
     </footer>
 
-    <script src="search.js"></script>
-    <script>
-    document.addEventListener('DOMContentLoaded', ()=>{
-        const carousel = document.getElementById('carousel-content');
-        const leftBtn = document.getElementById('carousel-left');
-        const rightBtn = document.getElementById('carousel-right');
+    <!-- Inline related-page navigation removed; outfit pages are standalone files -->
+        <script src="search.js"></script>
+        <script>
+        document.addEventListener('DOMContentLoaded', ()=>{
+            const carousel = document.getElementById('carousel-content');
+            const leftBtn = document.getElementById('carousel-left');
+            const rightBtn = document.getElementById('carousel-right');
 
-        if (!carousel) return;
+            if (!carousel) return;
 
-        const gap = 8; // must match CSS gap
+            const gap = 8; // must match CSS gap
 
-        function getCardWidth(){
-            const first = carousel.querySelector('.carousel-card');
-            return first ? first.getBoundingClientRect().width + gap : 320 + gap;
-        }
-
-        function updateButtons(){
-            if (!leftBtn || !rightBtn) return;
-            leftBtn.disabled = carousel.scrollLeft <= 1;
-            rightBtn.disabled = carousel.scrollLeft + carousel.clientWidth >= carousel.scrollWidth - 1;
-        }
-
-        if (leftBtn) leftBtn.addEventListener('click', ()=>{ carousel.scrollBy({ left: -getCardWidth(), behavior: 'smooth' }); setTimeout(updateButtons, 300); });
-        if (rightBtn) rightBtn.addEventListener('click', ()=>{ carousel.scrollBy({ left: getCardWidth(), behavior: 'smooth' }); setTimeout(updateButtons, 300); });
-
-        carousel.addEventListener('scroll', throttle(updateButtons, 80));
-
-        carousel.addEventListener('wheel', (e)=>{
-            if (Math.abs(e.deltaY) > Math.abs(e.deltaX)){
-                e.preventDefault(); carousel.scrollLeft += e.deltaY;
+            function getCardWidth(){
+                const first = carousel.querySelector('.carousel-card');
+                return first ? first.getBoundingClientRect().width + gap : 320 + gap;
             }
-        }, { passive: false });
 
-        let isDown=false, startX=0, startScroll=0;
-        carousel.addEventListener('pointerdown', e=>{ if (carousel.scrollWidth<=carousel.clientWidth) return; isDown=true; startX=e.clientX; startScroll=carousel.scrollLeft; carousel.classList.add('is-dragging'); });
-        carousel.addEventListener('pointermove', e=>{ if(!isDown) return; const dx = e.clientX - startX; carousel.scrollLeft = startScroll - dx; });
-        ['pointerup','pointercancel','pointerleave'].forEach(ev=> carousel.addEventListener(ev, ()=>{ isDown=false; carousel.classList.remove('is-dragging'); updateActiveCard(); }));
-
-        function throttle(fn, wait){ let t=0; return function(){ const now=Date.now(); if (now - t > wait){ t=now; fn.apply(this, arguments); } }; }
-
-        function updateActiveCard(){
-            const cards = Array.from(carousel.querySelectorAll('.carousel-card'));
-            if (!cards.length) return;
-
-            const viewportCenter = carousel.scrollLeft + carousel.clientWidth / 2;
-            let closestIndex = 0;
-            let closestDist = Infinity;
-
-            cards.forEach((card, i) => {
-                const cardCenter = card.offsetLeft + (card.offsetWidth / 2);
-                const dist = Math.abs(cardCenter - viewportCenter);
-                if (dist < closestDist){ closestDist = dist; closestIndex = i; }
-            });
-
-            cards.forEach((c, i) => {
-                c.classList.toggle('is-active', i === closestIndex);
-                c.classList.toggle('is-prev', i === closestIndex - 1);
-                c.classList.toggle('is-next', i === closestIndex + 1);
-            });
-        }
-
-        setTimeout(()=>{ updateButtons(); updateActiveCard(); }, 100);
-
-        function centerCard(card){
-            if(!card) return;
-            const cardCenter = card.offsetLeft + (card.offsetWidth/2);
-            const targetScroll = Math.max(0, cardCenter - carousel.clientWidth/2);
-            carousel.scrollLeft = targetScroll;
-        }
-
-        setTimeout(()=>{
-            const shaiCard = carousel.querySelector('.carousel-card[href*="shai-outfit.html"]');
-            if (shaiCard) {
-                centerCard(shaiCard);
-                setTimeout(()=>{ updateActiveCard(); updateButtons(); }, 80);
+            function updateButtons(){
+                if (!leftBtn || !rightBtn) return;
+                leftBtn.disabled = carousel.scrollLeft <= 1;
+                rightBtn.disabled = carousel.scrollLeft + carousel.clientWidth >= carousel.scrollWidth - 1;
             }
-        }, 160);
-        window.addEventListener('resize', throttle(()=>{ updateButtons(); updateActiveCard(); }, 120));
 
-        carousel.addEventListener('scroll', throttle(()=>{ updateButtons(); updateActiveCard(); }, 80));
-    });
-    </script>
+            // Click handlers
+            if (leftBtn) leftBtn.addEventListener('click', ()=>{ carousel.scrollBy({ left: -getCardWidth(), behavior: 'smooth' }); setTimeout(updateButtons, 300); });
+            if (rightBtn) rightBtn.addEventListener('click', ()=>{ carousel.scrollBy({ left: getCardWidth(), behavior: 'smooth' }); setTimeout(updateButtons, 300); });
+
+            // Update on manual scroll
+            carousel.addEventListener('scroll', throttle(updateButtons, 80));
+
+            // Wheel -> horizontal mapping while hovering the carousel
+            carousel.addEventListener('wheel', (e)=>{
+                if (Math.abs(e.deltaY) > Math.abs(e.deltaX)){
+                    e.preventDefault(); carousel.scrollLeft += e.deltaY;
+                }
+            }, { passive: false });
+
+            // Pointer drag support
+            let isDown=false, startX=0, startScroll=0;
+            carousel.addEventListener('pointerdown', e=>{ if (carousel.scrollWidth<=carousel.clientWidth) return; isDown=true; startX=e.clientX; startScroll=carousel.scrollLeft; carousel.classList.add('is-dragging'); });
+            carousel.addEventListener('pointermove', e=>{ if(!isDown) return; const dx = e.clientX - startX; carousel.scrollLeft = startScroll - dx; });
+            ['pointerup','pointercancel','pointerleave'].forEach(ev=> carousel.addEventListener(ev, ()=>{ isDown=false; carousel.classList.remove('is-dragging'); updateActiveCard(); }));
+
+            // Helpers
+            function throttle(fn, wait){ let t=0; return function(){ const now=Date.now(); if (now - t > wait){ t=now; fn.apply(this, arguments); } }; }
+
+            // Mark the card closest to the carousel center as active and dim the others
+            function updateActiveCard(){
+                const cards = Array.from(carousel.querySelectorAll('.carousel-card'));
+                if (!cards.length) return;
+
+                const viewportCenter = carousel.scrollLeft + carousel.clientWidth / 2;
+                let closestIndex = 0;
+                let closestDist = Infinity;
+
+                cards.forEach((card, i) => {
+                    const cardCenter = card.offsetLeft + (card.offsetWidth / 2);
+                    const dist = Math.abs(cardCenter - viewportCenter);
+                    if (dist < closestDist){ closestDist = dist; closestIndex = i; }
+                });
+
+                // Toggle classes for active, prev, next
+                cards.forEach((c, i) => {
+                    c.classList.toggle('is-active', i === closestIndex);
+                    c.classList.toggle('is-prev', i === closestIndex - 1);
+                    c.classList.toggle('is-next', i === closestIndex + 1);
+                });
+            }
+
+            // Initial state
+            setTimeout(()=>{ updateButtons(); updateActiveCard(); }, 100);
+
+            // Center the carousel on Shai by default so Bieber, Shai, Martin are visible
+            function centerCard(card){
+                if(!card) return;
+                const cardCenter = card.offsetLeft + (card.offsetWidth/2);
+                const targetScroll = Math.max(0, cardCenter - carousel.clientWidth/2);
+                carousel.scrollLeft = targetScroll;
+            }
+
+            setTimeout(()=>{
+                const shaiCard = carousel.querySelector('.carousel-card[href*="shai-outfit.html"]');
+                if (shaiCard) {
+                    centerCard(shaiCard);
+                    // ensure classes and buttons update after centering
+                    setTimeout(()=>{ updateActiveCard(); updateButtons(); }, 80);
+                }
+            }, 160);
+            window.addEventListener('resize', throttle(()=>{ updateButtons(); updateActiveCard(); }, 120));
+
+            // Update both buttons and active-card on scroll (throttled)
+            carousel.addEventListener('scroll', throttle(()=>{ updateButtons(); updateActiveCard(); }, 80));
+        });
+        </script>
 
 </body>
 </html>
